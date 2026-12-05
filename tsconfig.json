@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    // Mappstruktur
+    "rootDir": "./src",
+    "outDir": "./dist",
+
+    // Miljö för modern Node.js
+    "module": "nodenext",
+    "target": "esnext",
+    "lib": ["esnext"],
+    "types": ["node"],
+
+    // Felsökning (Source maps)
+    "sourceMap": true,
+
+    // Strikthet och rekommenderade inställningar
+    "strict": true,
+    // "noUncheckedIndexedAccess": true,
+    // "exactOptionalPropertyTypes": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "noUncheckedSideEffectImports": true,
+    "moduleDetection": "force",
+    "skipLibCheck": true
+  },
+  "include": ["src/**/*"]
+}

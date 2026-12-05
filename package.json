@@ -1,21 +1,33 @@
 {
-  "name": "projektarbete_code",
+  "name": "projekt_bookcoworkingspace",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "description": "NodeJS projektarbete",
+  "homepage": "https://github.com/Yvonne-yo/10_NodeJS-projektarbete#readme",
+  "bugs": {
+    "url": "https://github.com/Yvonne-yo/10_NodeJS-projektarbete/issues"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Yvonne-yo/10_NodeJS-projektarbete.git"
   },
-  "keywords": [],
-  "author": "",
   "license": "ISC",
+  "author": "",
   "type": "module",
-  "bugs": {
-    "url": "https://github.com/Yvonne-yo/10_NodeJS-projektarbete/issues"
+  "main": "src/server.js",
+  "scripts": {
+    "tsdev": "tsx watch --env-file=.env src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmitOnError",
+    "start": "node --env-file=.env dist/server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "homepage": "https://github.com/Yvonne-yo/10_NodeJS-projektarbete#readme"
+  "dependencies": {
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
 }
