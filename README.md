@@ -154,7 +154,7 @@ npm run tsdev
 5) Öppna applikationen i webläsaren:<br>
 http://localhost:3000/
 
-Nu hälsas du välkommen till BookCoworkingSpace!
+Nu hälsas du välkommen till Book Coworking Space!
 
 ## Om implementationen
 ### Projektimplementation:<br>
@@ -165,23 +165,51 @@ Nu hälsas du välkommen till BookCoworkingSpace!
 
 ### NodeJS Projektstruktur: 
 Filerna innehåller kod och kommentarer i en god struktur.<br>
-Kommentarerna kompletterar koden och bidrar till förståelsen. Eftersom detta är ett utbildningsprojekt är kommentarerna mer utförliga på sina ställen, än vad som krävs för en erfaren utvecklare. På andra ställen bidrar de till att koden blir lättare att underhålla.
 
-**TODO**<br>
 README.md<br>
+
+.env<br>
+.env.example<br>
+.gitignore<br>
+package.json<br>
+tsconfig.json<br>
+
+public/<br>
 index.html<br>
 
-./src:<br>
-App.jsx<br>
-main.jsx<br>
-index.css<br>
+src/<br>
+app.ts<br>
+server.ts<br>
 
-./src/api:<br>
-productsApi.js<br>
+src/config/<br>
+db.ts<br>
+redis.ts<br>
+socket.ts<br>
 
-./src/config:<br>
-shopConfig.js<br>
+src/controllers/<br>
+authController.ts<br>
+bookingController.ts<br>
+roomController.ts<br>
+userController.ts<br>
 
+src/middlewares/<br>
+authMiddleware.ts<br>
+errorMiddleware.ts<br>
+loggerMiddleware.ts<br>
+
+src/models/<br>
+bookingModel.ts<br>
+roomModel.ts<br>
+userModel.ts<br>
+
+src/routes/<br>
+authRoutes.ts<br>
+bookingRoutes.ts<br>
+roomRoutes.ts<br>
+userRoutes.ts<br>
+
+src/utils/<br>
+logger.ts<br>
 
 ### SLUT
 
