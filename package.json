@@ -13,7 +13,7 @@
   "license": "ISC",
   "author": "",
   "type": "module",
-  "main": "src/server.js",
+  "main": "server.js",
   "scripts": {
     "tsdev": "tsx watch --env-file=.env src/server.ts",
     "typecheck": "tsc --noEmit",
