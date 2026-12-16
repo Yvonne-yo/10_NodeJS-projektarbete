@@ -10,12 +10,10 @@ export const logger = winston.createLogger({
     transports: [
         // Store only error-level logs in a separate file for quick troubleshooting
         new winston.transports.File({ filename: 'logs/error.log', level: 'error'}),
-         // Store all logs (info, warn, error) in a combined log file
+        // Store all logs (info, warn, error) in a combined log file
         new winston.transports.File({ filename: 'logs/combined.log'}),
+        // Always log to the console so logs are visible both locally and in cloud platforms like Render
+        new winston.transports.Console({ format: simple() }),
     ],    
 });
 
-// During local development, also print readable logs directly to the terminal console
-if (process.env.NODE_ENV !== 'production') {
-    logger.add(new winston.transports.Console({ format: simple() }));
-}

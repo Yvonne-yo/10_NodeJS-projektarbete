@@ -1,5 +1,8 @@
+import { validateEnv } from './config/env.js';
 import app from './app.js';
+import { connectDB } from './config/db.js';
 import { logger } from './utils/logger.js';
+
 
 // process.env values are always strings (or undefined), so convert PORT to a number with a fallback to 3000 if PORT is null/undefined
 const PORT = Number(process.env.PORT ?? 3000);
@@ -18,13 +21,22 @@ process.on('unhandledRejection', (reason: unknown) => {
     process.exit(1);    // exit the application
 });
 
-// Start the HTTP server and listen for incoming connections
-app.listen(PORT, (error?: Error) => {
-    // Express 5 passes startup errors here (such as EADDRINUSE if the port is already occupied)
-    if (error) {
-        logger.error('Failed to start server:', { message: error.message });
-        throw error;
-    }
 
-    logger.info(`Book Coworking Space server is running at http://localhost:${PORT}`);
-});
+
+// Connect to the database first, then start the HTTP server and listen for incoming connections
+async function startServer(): Promise<void> {
+    validateEnv();
+    await connectDB();
+
+    app.listen(PORT, (error?: Error) => {
+        // Express 5 passes startup errors here (such as EADDRINUSE if the port is already occupied)
+        if (error) {
+            logger.error('Failed to start server:', { message: error.message });
+            throw error;
+        }
+
+        logger.info(`Book Coworking Space server is running at http://localhost:${PORT}`);
+    });
+}
+
+startServer();

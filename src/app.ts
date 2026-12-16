@@ -22,8 +22,8 @@ app.use(express.json());
 app.use(express.static(path.join(import.meta.dirname, '..', 'public')));
 
 //----- Routes -----
-// Health check endpoint to verify that the API server is up and running
-app.get('/api/health', (_req: Request, res: Response) => {
+// Health check endpoint to verify that the API server is up and running (also used by Render)
+app.get('/health', (_req: Request, res: Response) => {
     res.status(200).json({ status: 'OK', message: 'BookCoworkingSpace API is running' });
 });
 
