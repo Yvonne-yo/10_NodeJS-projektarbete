@@ -136,9 +136,9 @@ const bookingSchema = new mongoose.Schema({
    - Applikationen är korrekt deployad och tillgänglig online.
 
 ### Projektredovising
-Projektredovisning Demo av Bokningsplattformen för en Coworking Space och kod 2026-12-18
+Projektredovisning Demo av Bokningsplattformen för en Coworking Space och kod 2026-12-21
 
-## Installera och starta projektet
+## Installera och starta projektet lokalt
 1) Github repo:<br>
 git clone https://github.com/Yvonne-yo/10_NodeJS-projektarbete.git
 
@@ -146,12 +146,14 @@ git clone https://github.com/Yvonne-yo/10_NodeJS-projektarbete.git
 * Öppna mappen projekt_BookCoworkingSpace
 3) Förbered miljövariabler:
 * Kopiera .env.example till en ny fil som heter .env i projektets rotmapp.
-4) Öppna terminalen (Git Bash)
+4) Starta MongoDB i Docker:
+* `docker run -d --name coworking-mongo -p 27018:27017 mongo:8`
+5) Öppna terminalen (Git Bash)
 * Installera alla paket genom att köra kommando:<br>
 npm install
 * Starta utvecklingsservern genom att köra kommando:<br>
 npm run tsdev
-5) Öppna applikationen i webläsaren:<br>
+6) Öppna applikationen i webläsaren:<br>
 http://localhost:3000/
 
 Nu hälsas du välkommen till Book Coworking Space!
@@ -162,9 +164,22 @@ Nu hälsas du välkommen till Book Coworking Space!
 * **Paket- och byggverktyg:** npm <br>
 * **Språk:** TypeScript<br>
 * **Ramverk:** Express 5<br>
+* **Databas:** MongoDB med Mongoose (körs lokalt i Docker på port 27018)
+* **Autentisering & Säkerhet:** bcrypt (lösenordshantering), jsonwebtoken (JWT) och helmet (säkerhet för headers)
+
+### Designbeslut & rollhantering:<br>
+- **Säker rollhantering & Superadmin-seeding:**
+  - Vid serverstart skapas automatiskt en initial administratör `SUPERADMIN_USERNAME` med rollen `Admin` från miljövariabler, om den inte redan finns. Detta fungerar både lokalt och på Render utan manuell terminaltillgång.
+  - Publik registrering (`POST /register`) skapar alltid konton med rollen `User` för att förhindra obehörig rolleskalering.
+  - Administratörer kan hantera användare via `GET /users`, `DELETE /users/:id` samt uppgradera/nedgradera användarroller via `PATCH /users/:id/role`.
+  - `superadmin`-kontot är skyddat i koden mot att raderas eller få sin `Admin`-roll borttagen.
+
+### API-dokumentation:<br>
+Rutter, metoder och request body.<br>
 
 ### NodeJS Projektstruktur: 
 Filerna innehåller kod och kommentarer i en god struktur.<br>
+Kommentarerna kompletterar koden och bidrar till förståelsen. Eftersom detta är ett utbildningsprojekt är kommentarerna mer utförliga på sina ställen, än vad som krävs för en erfaren utvecklare. På andra ställen bidrar de till att koden blir lättare att underhålla.
 
 README.md<br>
 
@@ -183,6 +198,7 @@ server.ts<br>
 
 src/config/<br>
 db.ts<br>
+env.ts<br>
 redis.ts<br>
 socket.ts<br>
 
@@ -212,5 +228,3 @@ src/utils/<br>
 logger.ts<br>
 
 ### SLUT
-
-
