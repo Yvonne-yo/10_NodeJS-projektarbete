@@ -175,7 +175,25 @@ Nu hälsas du välkommen till Book Coworking Space!
   - `superadmin`-kontot är skyddat i koden mot att raderas eller få sin `Admin`-roll borttagen.
 
 ### API-dokumentation:<br>
-Rutter, metoder och request body.<br>
+
+| Resurs | Metod | Endpoint | Behörighet | Request Body | Svar |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **System** | `GET` | `/health` | Publik | – | `200 OK` (API-status) |
+| **Auth** | `POST` | `/register` | Publik | `username`, `password` | `201 Created` (skapat användarobjekt) |
+| **Auth** | `POST` | `/login` | Publik | `username`, `password` | `200 OK` (JWT-token & användarinfo) |
+| **Users** | `GET` | `/users` | `Admin` | – | `200 OK` (lista med alla användare) |
+| **Users** | `PATCH` | `/users/:id/role` | `Admin` | `role` (`"User"` \| `"Admin"`) | `200 OK` (uppdaterad användare) |
+| **Users** | `DELETE` | `/users/:id` | `Admin` | – | `200 OK` (bekräftelse på radering) |
+
+
+### Fördjupningsdokument i /docs
+* [Testdata och demokonton](./docs/testdata.md)
+* [Komplett API-referens (Postman)](./docs/api-requests.md) – Genereras automatiskt från Postman-exporterna i `docs/postman/` med kommandot:
+  ```bash
+  npm run docs:postman
+  ```
+* [Presentations- och demoguide (20 min)](./docs/demo-guide.md)
+
 
 ### NodeJS Projektstruktur: 
 Filerna innehåller kod och kommentarer i en god struktur.<br>
@@ -189,7 +207,20 @@ README.md<br>
 package.json<br>
 tsconfig.json<br>
 
+docs/<br>
+api-requests.md<br>
+demo-guide.md<br>
+testdata.md<br>
+/postman/Book Coworking - Local.postman_environment.json<br>
+/postman/Book Coworking Space API.postman_collection.json<br>
+
+logs/<br>
+combined.log<br>
+error.log<br>
+
 public/<br>
+android-chrome-192x192.png<br>
+favicon.ico<br>
 index.html<br>
 
 src/<br>
@@ -197,9 +228,11 @@ app.ts<br>
 server.ts<br>
 
 src/config/<br>
+appConfig.ts<br>
 db.ts<br>
 env.ts<br>
 redis.ts<br>
+roles.ts<br>
 socket.ts<br>
 
 src/controllers/<br>
@@ -224,7 +257,14 @@ bookingRoutes.ts<br>
 roomRoutes.ts<br>
 userRoutes.ts<br>
 
+src/scripts/<br>
+generatePostmanDocs.ts<br>
+
+src/types<br>
+express.d.ts<br>
+
 src/utils/<br>
 logger.ts<br>
+seedAdmin.ts<br>
 
 ### SLUT

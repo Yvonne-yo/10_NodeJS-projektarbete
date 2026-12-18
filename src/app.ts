@@ -3,6 +3,8 @@ import helmet from 'helmet';
 import path from 'node:path';
 import { requestLogger } from './middlewares/loggerMiddleware.js';
 import { notFound, errorHandler } from './middlewares/errorMiddleware.js';
+import authRoutes from './routes/authRoutes.js';
+import userRoutes from './routes/userRoutes.js';
 
 const app = express();
 
@@ -26,6 +28,9 @@ app.use(express.static(path.join(import.meta.dirname, '..', 'public')));
 app.get('/health', (_req: Request, res: Response) => {
     res.status(200).json({ status: 'OK', message: 'BookCoworkingSpace API is running' });
 });
+
+app.use(authRoutes);
+app.use('/users', userRoutes);
 
 //----- Error handling middlewares (must always be registered last!) -----
 // Catch-all for routes that do not match anything above (404 Not found)
