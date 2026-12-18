@@ -3,7 +3,7 @@ import { logger } from '../utils/logger.js';
 // Validate required environment variables at startup so the app fails fast with a clear message
 export function validateEnv(): void {
     // Critical variables that have no safe fallback value
-    const requiredEnvVars = ['MONGO_URI'];
+    const requiredEnvVars = ['MONGO_URI', 'JWT_SECRET'];
     const missing = requiredEnvVars.filter((key) => !process.env[key]);
 
     if (missing.length > 0) {
