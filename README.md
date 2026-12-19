@@ -184,6 +184,12 @@ Nu hälsas du välkommen till Book Coworking Space!
 | **Users** | `GET` | `/users` | `Admin` | – | `200 OK` (lista med alla användare) |
 | **Users** | `PATCH` | `/users/:id/role` | `Admin` | `role` (`"User"` \| `"Admin"`) | `200 OK` (uppdaterad användare) |
 | **Users** | `DELETE` | `/users/:id` | `Admin` | – | `200 OK` (bekräftelse på radering) |
+| **Rooms** | `GET` | `/rooms` | `User`, `Admin` | – | `200 OK` (lista med alla rum) |
+| **Rooms** | `GET` | `/rooms/:id` | `User`, `Admin` | – | `200 OK` (detaljer för ett rum) |
+| **Rooms** | `POST` | `/rooms` | `Admin` | `name`, `capacity`, `type` | `201 Created` (skapat rum) |
+| **Rooms** | `PUT` | `/rooms/:id` | `Admin` | `name`, `capacity`, `type` | `200 OK` (uppdaterat rum) |
+| **Rooms** | `DELETE` | `/rooms/:id` | `Admin` | – | `200 OK` (bekräftelse på radering) |
+
 
 
 ### Fördjupningsdokument i /docs
@@ -233,6 +239,7 @@ db.ts<br>
 env.ts<br>
 redis.ts<br>
 roles.ts<br>
+rooms.ts<br>
 socket.ts<br>
 
 src/controllers/<br>
