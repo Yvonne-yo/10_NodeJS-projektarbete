@@ -148,12 +148,14 @@ git clone https://github.com/Yvonne-yo/10_NodeJS-projektarbete.git
 * Kopiera .env.example till en ny fil som heter .env i projektets rotmapp.
 4) Starta MongoDB i Docker:
 * `docker run -d --name coworking-mongo -p 27018:27017 mongo:8`
-5) Öppna terminalen (Git Bash)
+5) Starta Redis i Docker (valfritt – applikationen fungerar även utan Redis):
+* `docker run -d --name coworking-redis -p 6379:6379 redis:7`
+6) Öppna terminalen (Git Bash)
 * Installera alla paket genom att köra kommando:<br>
 npm install
 * Starta utvecklingsservern genom att köra kommando:<br>
 npm run tsdev
-6) Öppna applikationen i webläsaren:<br>
+7) Öppna applikationen i webläsaren:<br>
 http://localhost:3000/
 
 Nu hälsas du välkommen till Book Coworking Space!
@@ -165,7 +167,9 @@ Nu hälsas du välkommen till Book Coworking Space!
 * **Språk:** TypeScript<br>
 * **Ramverk:** Express 5<br>
 * **Databas:** MongoDB med Mongoose (körs lokalt i Docker på port 27018)
+* **Caching:** Redis databas (körs lokalt i Docker på port 6379) (valfritt med graceful fallback om `REDIS_URL` saknas)
 * **Autentisering & Säkerhet:** bcrypt (lösenordshantering), jsonwebtoken (JWT) och helmet (säkerhet för headers)
+* **Loggning:** Winston (loggar till konsol samt `logs/combined.log` och `logs/error.log`)
 
 ### Designbeslut & rollhantering:<br>
 - **Säker rollhantering & Superadmin-seeding:**

@@ -34,7 +34,7 @@
 * **Metod & URL:** `GET {{baseUrl}}/health`
 * **Auth:** `No Auth`
 
-### Login Superadmin Copy
+### Login Superadmin
 * **Metod & URL:** `POST {{baseUrl}}/login`
 * **Auth:** `No Auth`
 * **Body (JSON):**
@@ -324,10 +324,6 @@
 
 ## 09 Rooms - Delete (DELETE)
 
-### Get All Rooms (Charlie - 200 ok) Copy
-* **Metod & URL:** `GET {{baseUrl}}/rooms`
-* **Auth:** `bearer`
-
 ### Delete Room (No token - 401 unauthorized)
 * **Metod & URL:** `DELETE {{baseUrl}}/rooms/{{roomAlphaId}}`
 * **Auth:** `No Auth`
@@ -496,10 +492,6 @@
 
 ## 15 Bookings - Delete (DELETE)
 
-### Get All Bookings Superadmin (All - 200 ok) Copy
-* **Metod & URL:** `GET {{baseUrl}}/bookings`
-* **Auth:** `bearer`
-
 ### Delete Emma's Booking as David (403 forbidden)
 * **Metod & URL:** `DELETE {{baseUrl}}/bookings/{{emmaBookingId}}`
 * **Auth:** `bearer`
@@ -518,11 +510,72 @@
 * **Metod & URL:** `DELETE {{baseUrl}}/rooms/{{roomGammaId}}`
 * **Auth:** `bearer`
 
-### 2. Delete User David (Admin - 200 ok)
+### Delete User David (Admin - 200 ok)
 * **Metod & URL:** `DELETE {{baseUrl}}/users/{{davidId}}`
 * **Auth:** `bearer`
 
 ### Delete User Emma (Admin - 200 ok)
 * **Metod & URL:** `DELETE {{baseUrl}}/users/{{emmaId}}`
+* **Auth:** `bearer`
+
+## 17 Redis Cache Demo
+
+### 1. Login Superadmin
+* **Metod & URL:** `POST {{baseUrl}}/login`
+* **Auth:** `No Auth`
+* **Body (JSON):**
+```json
+{
+  "username": "superadmin",
+  "password": "SuperSecretPassword123"
+}
+```
+
+### 2. Seed Conference Room Alpha (Invalidates Cache)
+* **Metod & URL:** `POST {{baseUrl}}/rooms`
+* **Auth:** `bearer`
+* **Body (JSON):**
+```json
+{
+  "name": "Conference Room Alpha",
+  "capacity": 10,
+  "type": "conference"
+}
+```
+
+### 3. Get All Rooms (1st - Cache MISS)
+* **Metod & URL:** `GET {{baseUrl}}/rooms`
+* **Auth:** `bearer`
+
+### 4. Get All Rooms (2nd - Cache HIT)
+* **Metod & URL:** `GET {{baseUrl}}/rooms`
+* **Auth:** `bearer`
+
+### 5. Get Room Alpha by ID (1st - Cache MISS)
+* **Metod & URL:** `GET {{baseUrl}}/rooms/{{roomAlphaId}}`
+* **Auth:** `bearer`
+
+### 6. Get Room Alpha by ID (2nd - Cache HIT)
+* **Metod & URL:** `GET {{baseUrl}}/rooms/{{roomAlphaId}}`
+* **Auth:** `bearer`
+
+### 7. Update Room Alpha (Invalidates Both Caches)
+* **Metod & URL:** `PUT {{baseUrl}}/rooms/{{roomAlphaId}}`
+* **Auth:** `bearer`
+* **Body (JSON):**
+```json
+{
+  "name": "Workspace Alpha (Updated)",
+  "capacity": 6,
+  "type": "workspace"
+}
+```
+
+### 8. Get All Rooms (After Update - Cache MISS)
+* **Metod & URL:** `GET {{baseUrl}}/rooms`
+* **Auth:** `bearer`
+
+### 9. Cleanup: Delete Room Alpha (Invalidates Cache)
+* **Metod & URL:** `DELETE {{baseUrl}}/rooms/{{roomAlphaId}}`
 * **Auth:** `bearer`
 
