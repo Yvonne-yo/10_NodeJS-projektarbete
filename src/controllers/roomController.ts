@@ -1,8 +1,26 @@
 import type { RequestHandler } from 'express';
 import { isValidObjectId } from 'mongoose';
 import { ROOM_TYPES, type RoomCategory } from '../config/rooms.js';
+import { cached, invalidateCache } from '../config/redis.js';
 import { Room } from '../models/roomModel.js';
 import { Booking } from '../models/bookingModel.js';
+
+// --- Redis Cache Configuration for Rooms ---
+// Rooms are read frequently by all users but updated rarely by admins, making them ideal for caching.
+// - Read operations (GET /rooms, GET /rooms/:id) use Cache-Aside: check Redis first, fallback to MongoDB on miss 
+//   and store for ROOMS_CACHE_TTL = 60s.
+// - Write operations (POST, PUT, DELETE) invalidate affected cache keys so stale data is never served.
+
+// Redis cache key and time-to-live (in seconds) for room queries
+const ROOMS_ALL_CACHE_KEY = 'rooms:all';
+const ROOMS_CACHE_TTL = 60;
+
+// Helper function to build consistent Redis cache keys for individual rooms
+// Express 5 types req.params values as string | string[], so here id is normalized with String(id)
+function getRoomCacheKey(id: string | string[]): string {
+    return `rooms:${String(id)}`;
+}
+
 
 // Helper function to validate room input data for both create and update room operations
 function validateRoomInput(body: unknown): string[] {
@@ -31,7 +49,11 @@ function validateRoomInput(body: unknown): string[] {
 // GET /rooms - Retrieve all coworking rooms sorted alphabetically by name
 // 1 = ascending order and -1 = descending order
 export const getAllRooms: RequestHandler = async (_req, res) => {
-    const rooms = await Room.find().sort({ name: 1});
+    const rooms = await cached(ROOMS_ALL_CACHE_KEY, ROOMS_CACHE_TTL, () => 
+        // .lean() returns plain JS objects instead of heavy Mongoose documents (ideal for Redis JSON cache)
+        // .exec() executes the query and returns a true Promise for clean TypeScript inference
+        Room.find().sort({ name: 1}).lean().exec()
+    );
     res.status(200).json(rooms);
 };
 
@@ -45,7 +67,10 @@ export const getRoomById: RequestHandler = async (req, res) => {
         return;
     }
 
-    const room = await Room.findById(id);
+    const room = await cached(getRoomCacheKey(id), ROOMS_CACHE_TTL, () =>
+        Room.findById(id).lean().exec()
+    );
+        
     if (!room) {
         res.status(404).json({ error: 'Room not found' });
         return;
@@ -70,6 +95,9 @@ export const createRoom: RequestHandler = async (req, res) => {
         capacity,
         type,
     });
+
+    // Clear cached room list so the newly created room appears immediately on next GET /rooms
+    await invalidateCache(ROOMS_ALL_CACHE_KEY);
 
     res.status(201).json(room);
 };
@@ -104,6 +132,9 @@ export const updateRoom: RequestHandler = async (req, res) => {
         return;
     }
 
+    // Clear both the full room list cache and this specific room's cache
+    await invalidateCache(ROOMS_ALL_CACHE_KEY, getRoomCacheKey(id));
+
     res.status(200).json(updatedRoom);
 };
 
@@ -126,6 +157,9 @@ export const deleteRoom: RequestHandler = async (req, res) => {
     // Delete associated bookings first so no orphaned bookings remain if an error occurs
     await Booking.deleteMany({ roomId: id });
     await Room.findByIdAndDelete(id);
+
+    // Clear both the full room list cache and this specific room's cache
+    await invalidateCache(ROOMS_ALL_CACHE_KEY, getRoomCacheKey(id));
 
     res.status(200).json({ message: 'Room and associated bookings deleted successfully' });
 }

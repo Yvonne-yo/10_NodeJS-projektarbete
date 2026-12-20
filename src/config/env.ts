@@ -18,4 +18,7 @@ export function validateEnv(): void {
     if (!process.env.NODE_ENV) {
         logger.warn('NODE_ENV not set in environment, defaulting to development');
     }
+    if (!process.env.REDIS_URL) {
+        logger.warn('REDIS_URL not set in environment, running without Redis cache');
+    }
 }

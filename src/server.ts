@@ -1,6 +1,7 @@
 import { validateEnv } from './config/env.js';
 import app from './app.js';
 import { connectDB } from './config/db.js';
+import { connectRedis } from './config/redis.js';
 import { logger } from './utils/logger.js';
 import { seedSuperAdmin } from './utils/seedAdmin.js';
 
@@ -28,6 +29,7 @@ process.on('unhandledRejection', (reason: unknown) => {
 async function startServer(): Promise<void> {
     validateEnv();
     await connectDB();
+    await connectRedis();
     await seedSuperAdmin();
 
     app.listen(PORT, (error?: Error) => {
