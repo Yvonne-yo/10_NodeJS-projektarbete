@@ -57,6 +57,18 @@
 * **Metod & URL:** `GET {{baseUrl}}/bookings`
 * **Auth:** `bearer`
 
+### Cleanup: Delete First Booking
+* **Metod & URL:** `DELETE {{baseUrl}}/bookings/{{cleanupId}}`
+* **Auth:** `bearer`
+
+### Cleanup: Delete First Room
+* **Metod & URL:** `DELETE {{baseUrl}}/rooms/{{cleanupId}}`
+* **Auth:** `bearer`
+
+### Cleanup: Delete Non-Superadmin User
+* **Metod & URL:** `DELETE {{baseUrl}}/users/{{cleanupId}}`
+* **Auth:** `bearer`
+
 ## 02 Auth
 
 ### Login Superadmin

@@ -151,6 +151,154 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "Cleanup: Delete First Booking",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseUrl\") + \"/bookings\",",
+                  "    method: \"GET\",",
+                  "    header: { Authorization: \"Bearer \" + pm.environment.get(\"superAdminToken\") }",
+                  "}, (err, res) => {",
+                  "    const items = res.json();",
+                  "    if (Array.isArray(items) && items.length > 0) {",
+                  "        pm.environment.set(\"cleanupId\", items[0]._id);",
+                  "    }",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{superAdminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bookings/{{cleanupId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "bookings",
+                "{{cleanupId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cleanup: Delete First Room",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseUrl\") + \"/rooms\",",
+                  "    method: \"GET\",",
+                  "    header: { Authorization: \"Bearer \" + pm.environment.get(\"superAdminToken\") }",
+                  "}, (err, res) => {",
+                  "    const items = res.json();",
+                  "    if (Array.isArray(items) && items.length > 0) {",
+                  "        pm.environment.set(\"cleanupId\", items[0]._id);",
+                  "    }",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{superAdminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/rooms/{{cleanupId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rooms",
+                "{{cleanupId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cleanup: Delete Non-Superadmin User",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseUrl\") + \"/users\",",
+                  "    method: \"GET\",",
+                  "    header: { Authorization: \"Bearer \" + pm.environment.get(\"superAdminToken\") }",
+                  "}, (err, res) => {",
+                  "    const users = res.json();",
+                  "    const target = Array.isArray(users) ? users.find(u => u.username !== \"superadmin\") : null;",
+                  "    if (target) {",
+                  "        pm.environment.set(\"cleanupId\", target._id);",
+                  "    }",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{superAdminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{cleanupId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{cleanupId}}"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },

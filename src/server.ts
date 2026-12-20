@@ -1,7 +1,9 @@
+import http from 'node:http';
 import { validateEnv } from './config/env.js';
 import app from './app.js';
 import { connectDB } from './config/db.js';
 import { connectRedis } from './config/redis.js';
+import { initSocket } from './config/socket.js';
 import { logger } from './utils/logger.js';
 import { seedSuperAdmin } from './utils/seedAdmin.js';
 
@@ -32,13 +34,16 @@ async function startServer(): Promise<void> {
     await connectRedis();
     await seedSuperAdmin();
 
-    app.listen(PORT, (error?: Error) => {
-        // Express 5 passes startup errors here (such as EADDRINUSE if the port is already occupied)
-        if (error) {
-            logger.error('Failed to start server:', { message: error.message });
-            throw error;
-        }
+    // Why http.createServer(app) instead of app.listen()?
+    // app.listen() creates a hidden HTTP server internally that Socket.IO cannot reach.
+    // By creating httpServer explicitly, both Express (REST API) and Socket.IO (WebSockets) share the exact same server and PORT.
+    // Thinking of it as ONE shared house (httpServer) on the same address (localhost:PORT) with two doors:
+    //   - Door 1 (Express 'app'): handles regular HTTP/REST requests (/login, /rooms, /bookings, index.html)
+    //   - Door 2 (Socket.IO 'io'): hooks into the same server, handles /socket.io/..., and upgrades to WebSockets
+    const httpServer = http.createServer(app);
+    initSocket(httpServer);
 
+    httpServer.listen(PORT, () => {
         logger.info(`Book Coworking Space server is running at http://localhost:${PORT}`);
     });
 }

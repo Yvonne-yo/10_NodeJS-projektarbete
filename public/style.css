@@ -1,0 +1,29 @@
+body {
+    font-family: sans-serif;
+    max-width: 750px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+    line-height: 1.6;
+}
+
+.page-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.status-connected {
+    color: green;
+}
+
+.status-disconnected {
+    color: red;
+}
+
+#notifications {
+    padding-left: 1.2rem;
+}
+
+#notifications li {
+    margin-bottom: 0.5rem;
+}
