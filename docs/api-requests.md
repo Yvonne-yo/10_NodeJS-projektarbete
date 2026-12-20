@@ -18,6 +18,13 @@
 | `charlieId` | `-` |
 | `roomAlphaId` | `-` |
 | `roomBetaId` | `-` |
+| `davidToken` | `<JWT-token>` |
+| `davidId` | `-` |
+| `emmaToken` | `<JWT-token>` |
+| `emmaId` | `-` |
+| `roomGammaId` | `-` |
+| `davidBookingId` | `-` |
+| `emmaBookingId` | `-` |
 
 ---
 
@@ -26,6 +33,29 @@
 ### Health check
 * **Metod & URL:** `GET {{baseUrl}}/health`
 * **Auth:** `No Auth`
+
+### Login Superadmin Copy
+* **Metod & URL:** `POST {{baseUrl}}/login`
+* **Auth:** `No Auth`
+* **Body (JSON):**
+```json
+{
+  "username": "superadmin",
+  "password": "SuperSecretPassword123"
+}
+```
+
+### Inspect: Get All Users (Superadmin)
+* **Metod & URL:** `GET {{baseUrl}}/users`
+* **Auth:** `bearer`
+
+### Inspect: Get All Rooms (Superadmin)
+* **Metod & URL:** `GET {{baseUrl}}/rooms`
+* **Auth:** `bearer`
+
+### Inspect: Get All Bookings (Superadmin)
+* **Metod & URL:** `GET {{baseUrl}}/bookings`
+* **Auth:** `bearer`
 
 ## 02 Auth
 
@@ -322,5 +352,177 @@
 
 ### Delete User (Charlie - 200 ok)
 * **Metod & URL:** `DELETE {{baseUrl}}/users/{{charlieId}}`
+* **Auth:** `bearer`
+
+## 11 Bookings - Setup
+
+### Register User David
+* **Metod & URL:** `POST {{baseUrl}}/register`
+* **Auth:** `No Auth`
+* **Body (JSON):**
+```json
+{"username": "david", "password": "UserPassword123"}
+```
+
+### Register User Emma
+* **Metod & URL:** `POST {{baseUrl}}/register`
+* **Auth:** `No Auth`
+* **Body (JSON):**
+```json
+{"username": "emma", "password": "UserPassword123"}
+```
+
+### Login User David
+* **Metod & URL:** `POST {{baseUrl}}/login`
+* **Auth:** `No Auth`
+* **Body (JSON):**
+```json
+{"username": "david", "password": "UserPassword123"}
+```
+
+### Login User Emma
+* **Metod & URL:** `POST {{baseUrl}}/login`
+* **Auth:** `No Auth`
+* **Body (JSON):**
+```json
+{"username": "emma", "password": "UserPassword123"}
+```
+
+### Create Room Gamma (Admin - 201 created)
+* **Metod & URL:** `POST {{baseUrl}}/rooms`
+* **Auth:** `bearer`
+* **Body (JSON):**
+```json
+{"name": "Conference Room Gamma", "capacity": 8, "type": "conference"}
+```
+
+## 12 Booking - Create (POST)
+
+### Create Booking (No token - 401 unauthorized)
+* **Metod & URL:** `POST {{baseUrl}}/bookings`
+* **Auth:** `No Auth`
+* **Body (JSON):**
+```json
+{
+  "roomId": "{{roomGammaId}}",
+  "startTime": "2026-12-22T09:00:00.000Z",
+  "endTime": "2026-12-22T10:00:00.000Z"
+}
+```
+
+### Create Booking (Invalid dates - 400 bad request)
+* **Metod & URL:** `POST {{baseUrl}}/bookings`
+* **Auth:** `bearer`
+* **Body (JSON):**
+```json
+{
+  "roomId": "{{roomGammaId}}",
+  "startTime": "2026-12-22T12:00:00.000Z",
+  "endTime": "2026-12-22T10:00:00.000Z"
+}
+```
+
+### Create Booking David (201 created)
+* **Metod & URL:** `POST {{baseUrl}}/bookings`
+* **Auth:** `bearer`
+* **Body (JSON):**
+```json
+{
+  "roomId": "{{roomGammaId}}",
+  "startTime": "2026-12-22T09:00:00.000Z",
+  "endTime": "2026-12-22T11:00:00.000Z"
+}
+```
+
+### Create Booking Emma (Overlap - 409 conflict)
+* **Metod & URL:** `POST {{baseUrl}}/bookings`
+* **Auth:** `bearer`
+* **Body (JSON):**
+```json
+{
+  "roomId": "{{roomGammaId}}",
+  "startTime": "2026-12-22T10:00:00.000Z",
+  "endTime": "2026-12-22T12:00:00.000Z"
+}
+```
+
+### Create Booking Emma (201 created)
+* **Metod & URL:** `POST {{baseUrl}}/bookings`
+* **Auth:** `bearer`
+* **Body (JSON):**
+```json
+{
+  "roomId": "{{roomGammaId}}",
+  "startTime": "2026-12-23T11:00:00.000Z",
+  "endTime": "2026-12-23T12:00:00.000Z"
+}
+```
+
+## 13 Bookings - Read (GET)
+
+### Get Bookings David (Own only - 200 ok)
+* **Metod & URL:** `GET {{baseUrl}}/bookings`
+* **Auth:** `bearer`
+
+### Get All Bookings Superadmin (All - 200 ok)
+* **Metod & URL:** `GET {{baseUrl}}/bookings`
+* **Auth:** `bearer`
+
+## 14 Bookings - Update (PUT)
+
+### Update Emma's Booking as David (403 forbidden)
+* **Metod & URL:** `PUT {{baseUrl}}/bookings/{{emmaBookingId}}`
+* **Auth:** `bearer`
+* **Body (JSON):**
+```json
+{
+  "roomId": "{{roomGammaId}}",
+  "startTime": "2026-12-23T13:00:00.000Z",
+  "endTime": "2026-12-23T14:00:00.000Z"
+}
+```
+
+### Update Own Booking David (200 ok)
+* **Metod & URL:** `PUT {{baseUrl}}/bookings/{{davidBookingId}}`
+* **Auth:** `bearer`
+* **Body (JSON):**
+```json
+{
+  "roomId": "{{roomGammaId}}",
+  "startTime": "2026-12-22T14:00:00.000Z",
+  "endTime": "2026-12-22T16:00:00.000Z"
+}
+```
+
+## 15 Bookings - Delete (DELETE)
+
+### Get All Bookings Superadmin (All - 200 ok) Copy
+* **Metod & URL:** `GET {{baseUrl}}/bookings`
+* **Auth:** `bearer`
+
+### Delete Emma's Booking as David (403 forbidden)
+* **Metod & URL:** `DELETE {{baseUrl}}/bookings/{{emmaBookingId}}`
+* **Auth:** `bearer`
+
+### Delete Own Booking David (200 ok)
+* **Metod & URL:** `DELETE {{baseUrl}}/bookings/{{davidBookingId}}`
+* **Auth:** `bearer`
+
+### Delete Emma's Booking as Admin (200 ok)
+* **Metod & URL:** `DELETE {{baseUrl}}/bookings/{{emmaBookingId}}`
+* **Auth:** `bearer`
+
+## 16 Bookings - Cleanup
+
+### Delete Room Gamma (Admin - 200 ok)
+* **Metod & URL:** `DELETE {{baseUrl}}/rooms/{{roomGammaId}}`
+* **Auth:** `bearer`
+
+### 2. Delete User David (Admin - 200 ok)
+* **Metod & URL:** `DELETE {{baseUrl}}/users/{{davidId}}`
+* **Auth:** `bearer`
+
+### Delete User Emma (Admin - 200 ok)
+* **Metod & URL:** `DELETE {{baseUrl}}/users/{{emmaId}}`
 * **Auth:** `bearer`
 
