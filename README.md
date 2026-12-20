@@ -189,7 +189,10 @@ Nu hälsas du välkommen till Book Coworking Space!
 | **Rooms** | `POST` | `/rooms` | `Admin` | `name`, `capacity`, `type` | `201 Created` (skapat rum) |
 | **Rooms** | `PUT` | `/rooms/:id` | `Admin` | `name`, `capacity`, `type` | `200 OK` (uppdaterat rum) |
 | **Rooms** | `DELETE` | `/rooms/:id` | `Admin` | – | `200 OK` (bekräftelse på radering) |
-
+| **Bookings** | `GET` | `/bookings` | `User` (egna), `Admin` (alla) | – | `200 OK` (lista med bokningar) |
+| **Bookings** | `POST` | `/bookings` | `User`, `Admin` | `roomId`, `startTime`, `endTime` | `201 Created` (skapad bokning) |
+| **Bookings** | `PUT` | `/bookings/:id` | `User` (egna), `Admin` (alla) | `roomId`, `startTime`, `endTime` | `200 OK` (uppdaterad bokning) |
+| **Bookings** | `DELETE` | `/bookings/:id` | `User` (egna), `Admin` (alla) | – | `200 OK` (bekräftelse på radering) |
 
 
 ### Fördjupningsdokument i /docs

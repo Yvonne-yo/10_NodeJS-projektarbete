@@ -6,6 +6,7 @@ import { notFound, errorHandler } from './middlewares/errorMiddleware.js';
 import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import roomRoutes from './routes/roomRoutes.js';
+import bookingRoutes from './routes/bookingRoutes.js';
 
 const app = express();
 
@@ -33,6 +34,7 @@ app.get('/health', (_req: Request, res: Response) => {
 app.use(authRoutes);
 app.use('/users', userRoutes);
 app.use('/rooms', roomRoutes);
+app.use('/bookings', bookingRoutes);
 
 //----- Error handling middlewares (must always be registered last!) -----
 // Catch-all for routes that do not match anything above (404 Not found)
