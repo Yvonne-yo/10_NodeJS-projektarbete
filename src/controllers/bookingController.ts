@@ -2,7 +2,9 @@ import type { RequestHandler } from 'express';
 import { isValidObjectId } from 'mongoose';
 import { Booking } from '../models/bookingModel.js';
 import { Room } from '../models/roomModel.js';
+import { User } from '../models/userModel.js';
 import { permissions, type Role } from '../config/roles.js';
+import { getIO } from '../config/socket.js';
 
 // Helper function to validate booking input data for both create and update operations
 function validateBookingInput(body: unknown): string[] {
@@ -103,6 +105,18 @@ export const createBooking: RequestHandler = async (req, res) => {
         endTime: end,
     });
 
+    // Notification socket.io
+    // "HTTP in, WebSocket out": broadcast the new booking to all connected Socket.IO clients
+    // req.user!.username comes straight from the verified JWT payload, so no extra User DB query is needed here.
+    getIO().emit('bookingCreated', {
+        bookingId: booking._id.toString(),
+        roomName: room.name,
+        bookedBy: req.user!.username,
+        startTime: start.toISOString(),
+        endTime: end.toISOString(),
+        message: `New booking created for ${room.name} by ${req.user!.username}`,
+    });
+
     res.status(201).json(booking);
 };
 
@@ -184,6 +198,24 @@ export const updateBooking: RequestHandler = async (req, res) => {
         { returnDocument: 'after', runValidators: true }
     );
 
+    // Notification socket.io
+    // Notify all connected clients about the updated booking
+    // Looking up booking.userId in the DB instead of using req.user!.username because an Admin
+    // might be updating another user's booking, and the notification wants to show the actual booking owner.
+    if (updatedBooking) {
+        const bookingOwner = await User.findById(updatedBooking.userId);
+        const bookedBy = bookingOwner ? bookingOwner.username : 'Unknown user';
+
+        getIO().emit('bookingUpdated', {
+            bookingId: updatedBooking._id.toString(),
+            roomName: room.name,
+            bookedBy,
+            startTime: start.toISOString(),
+            endTime: end.toISOString(),
+            message: `Booking updated for ${room.name} (owner: ${bookedBy})`,
+        });
+    }
+
     res.status(200).json(updatedBooking);
 };
 
@@ -211,7 +243,28 @@ export const deleteBooking: RequestHandler = async (req, res) => {
         return;
     }
 
+    // Notification socket.io
+    // Look up room name and booking owner before deleting so the notification shows full details.
+    // Looking up booking.userId in the DB instead of using req.user!.username because an Admin
+    // might be deleting another user's booking, and the notification wants to show the actual booking owner.
+    const room = await Room.findById(booking.roomId);
+    const roomName = room ? room.name : 'Unknown room';
+
+    const bookingOwner = await User.findById(booking.userId);
+    const bookedBy = bookingOwner ? bookingOwner.username : 'Unknown user';
+
     await Booking.findByIdAndDelete(id);
+
+    
+    // Notify all connected clients with full details of the deleted booking
+    getIO().emit('bookingDeleted', {
+        bookingId: String(id),
+        roomName,
+        bookedBy,
+        startTime: booking.startTime.toISOString(),
+        endTime: booking.endTime.toISOString(),
+        message: `Booking deleted for ${roomName} (owner: ${bookedBy})`,
+    });
 
     res.status(200).json({ message: 'Booking deleted successfully' });
 };

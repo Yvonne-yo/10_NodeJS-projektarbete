@@ -170,6 +170,7 @@ Nu hälsas du välkommen till Book Coworking Space!
 * **Caching:** Redis databas (körs lokalt i Docker på port 6379) (valfritt med graceful fallback om `REDIS_URL` saknas)
 * **Autentisering & Säkerhet:** bcrypt (lösenordshantering), jsonwebtoken (JWT) och helmet (säkerhet för headers)
 * **Loggning:** Winston (loggar till konsol samt `logs/combined.log` och `logs/error.log`)
+* **Notifieringar** Socket.IO (Realtidsnotifieringar visas på index.html när bokningar skapas, ändras och tas bort.)
 
 ### Designbeslut & rollhantering:<br>
 - **Säker rollhantering & Superadmin-seeding:**
@@ -233,8 +234,10 @@ error.log<br>
 
 public/<br>
 android-chrome-192x192.png<br>
+client.js<br>
 favicon.ico<br>
 index.html<br>
+style.css<br>
 
 src/<br>
 app.ts<br>
@@ -276,6 +279,7 @@ generatePostmanDocs.ts<br>
 
 src/types<br>
 express.d.ts<br>
+socketEvents.ts<br>
 
 src/utils/<br>
 logger.ts<br>
